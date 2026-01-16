@@ -418,6 +418,11 @@ export class Orchestrator {
     if (this.workspaceWslRoot) {
       return this.workspaceWslRoot;
     }
+    if (process.platform !== "win32") {
+      this.workspaceWslRoot = this.workspaceRoot;
+      return this.workspaceWslRoot;
+    }
+
     const escaped = bashEscapeLiteral(this.workspaceRoot);
     const result = await execWsl(`wslpath -a ${escaped}`, { cwd: this.workspaceRoot });
     if (result.code !== 0 || result.stdout.trim().length === 0) {
