@@ -1,20 +1,44 @@
 {
   "name": "ccco",
   "displayName": "CCCO",
-  "description": "Orchestrate Claude Code and Codex via WSL tmux with log-driven automation.",
-  "version": "1.0.0",
+  "description": "Codex collaboration coordinator and safety controller.",
+  "version": "0.1.0",
   "publisher": "ccco",
   "engines": {
-    "vscode": "^1.90.0"
+    "vscode": "^1.85.0"
   },
-  "categories": ["Other"],
+  "categories": [
+    "Other"
+  ],
   "activationEvents": [
+    "onView:cccoView",
     "onCommand:ccco.start",
     "onCommand:ccco.stop",
-    "onView:cccoView"
+    "onCommand:ccco.markDone",
+    "onCommand:ccco.openHandoffLog"
   ],
-  "main": "dist/extension.js",
+  "enabledApiProposals": [
+    "terminalDataWriteEvent"
+  ],
+  "main": "./out/extension.js",
   "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "ccco",
+          "title": "CCCO",
+          "icon": "media/ccco.svg"
+        }
+      ]
+    },
+    "views": {
+      "ccco": [
+        {
+          "id": "cccoView",
+          "name": "CCCO"
+        }
+      ]
+    },
     "commands": [
       {
         "command": "ccco.start",
@@ -23,60 +47,103 @@
       {
         "command": "ccco.stop",
         "title": "CCCO: Stop"
+      },
+      {
+        "command": "ccco.markDone",
+        "title": "CCCO: Mark Implementation Done"
+      },
+      {
+        "command": "ccco.openHandoffLog",
+        "title": "CCCO: Open Handoff Log"
       }
     ],
-    "views": {
-      "explorer": [
-        {
-          "id": "cccoView",
-          "name": "CCCO"
-        }
-      ]
-    },
     "configuration": {
       "title": "CCCO",
       "properties": {
-        "ccco.codexCommandTemplate": {
+        "ccco.trigger.regex": {
           "type": "string",
-          "default": "codex --full-auto -C \"{{WORKSPACE_ROOT}}\" exec - < \"{{PROMPT_FILE}}\"",
-          "description": "Template for invoking Codex. Use {{WORKSPACE_ROOT}} and {{PROMPT_FILE}} placeholders."
+          "default": "",
+          "description": "Optional regex applied after normalization to detect trigger intent."
         },
-        "ccco.tmuxSession": {
-          "type": "string",
-          "default": "ccco",
-          "description": "tmux session name used for Codex invocation."
+        "ccco.trigger.cooldownSeconds": {
+          "type": "number",
+          "default": 30,
+          "minimum": 0,
+          "description": "Cooldown seconds to suppress repeated triggers."
         },
-        "ccco.tmuxPane": {
-          "type": "string",
-          "default": "0.0",
-          "description": "tmux pane target used for Codex invocation (e.g., 0.0)."
+        "ccco.trigger.terminalNames": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "Codex",
+            "CC"
+          ],
+          "description": "Terminal names to monitor for trigger intent."
         },
-        "ccco.rollbackOnStopQuestion": {
+        "ccco.trigger.ignoreSelfPayload": {
           "type": "boolean",
           "default": true,
-          "description": "Whether to rollback if STOP_QUESTION is detected and diffs exist."
+          "description": "If true, ignore trigger markers from Codex payload output."
         },
-        "ccco.acceptancePytestCommand": {
+        "ccco.trigger.selfPayloadMarkers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "Handoff doc:",
+            "Allowlist:",
+            "Acceptance criteria:",
+            "Implement immediately.",
+            "必ず doc を最初に読め"
+          ],
+          "description": "Markers used to suppress self-trigger from Codex payload output."
+        },
+        "ccco.codex.terminalName": {
           "type": "string",
-          "default": "pytest -q",
-          "description": "Command to run when acceptance includes pytest."
+          "default": "Codex",
+          "description": "Terminal name for Codex session."
+        },
+        "ccco.handoff.dir": {
+          "type": "string",
+          "default": ".ccco/handoff",
+          "description": "Directory for handoff documents (workspace-relative)."
+        },
+        "ccco.handoff.maxDiffBytes": {
+          "type": "number",
+          "default": 200000,
+          "minimum": 0,
+          "description": "Max bytes for diff body embedded in handoff doc."
+        },
+        "ccco.autoStashOnDirtyTree": {
+          "type": "boolean",
+          "default": true,
+          "description": "If true, auto-stash when dirty tree is detected."
+        },
+        "ccco.allowlist.default": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "ccco-extension/**"
+          ],
+          "description": "Default allowlist globs for files Codex can change."
         }
       }
     }
   },
   "scripts": {
-    "build": "esbuild src/extension.ts --bundle --platform=node --target=es2020 --outfile=dist/extension.js --external:vscode",
-    "watch": "esbuild src/extension.ts --bundle --platform=node --target=es2020 --outfile=dist/extension.js --external:vscode --watch",
-    "compile": "tsc -p ."
-  },
-  "dependencies": {
-    "js-yaml": "^4.1.0"
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "lint": "eslint .",
+    "package": "vsce package"
   },
   "devDependencies": {
-    "@types/js-yaml": "^4.0.9",
     "@types/node": "^20.11.30",
-    "@types/vscode": "^1.90.0",
-    "esbuild": "^0.21.4",
-    "typescript": "^5.4.5"
+    "@types/vscode": "^1.85.0",
+    "typescript": "^5.3.3"
   }
 }
