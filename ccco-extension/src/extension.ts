@@ -7,6 +7,7 @@ let orchestrator: Orchestrator | null = null;
 export function activate(context: vscode.ExtensionContext): void {
   const channel = vscode.window.createOutputChannel("CCCO");
   channel.appendLine("[CCCO] activate()");
+  channel.show(true);
   context.subscriptions.push(channel);
 
   const workspaceRoot = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
