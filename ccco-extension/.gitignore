@@ -1,0 +1,10 @@
+
+# CCCO runtime
+logs/
+/tmp/
+
+# Build artifacts
+dist/
+
+# Dependencies
+node_modules/

@@ -1,0 +1,82 @@
+{
+  "name": "ccco",
+  "displayName": "CCCO",
+  "description": "Orchestrate Claude Code and Codex via WSL tmux with log-driven automation.",
+  "version": "1.0.0",
+  "publisher": "ccco",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": ["Other"],
+  "activationEvents": [
+    "onCommand:ccco.start",
+    "onCommand:ccco.stop",
+    "onView:cccoView"
+  ],
+  "main": "dist/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "ccco.start",
+        "title": "CCCO: Start"
+      },
+      {
+        "command": "ccco.stop",
+        "title": "CCCO: Stop"
+      }
+    ],
+    "views": {
+      "explorer": [
+        {
+          "id": "cccoView",
+          "name": "CCCO"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "CCCO",
+      "properties": {
+        "ccco.codexCommandTemplate": {
+          "type": "string",
+          "default": "codex --full-auto -C \"{{WORKSPACE_ROOT}}\" exec - < \"{{PROMPT_FILE}}\"",
+          "description": "Template for invoking Codex. Use {{WORKSPACE_ROOT}} and {{PROMPT_FILE}} placeholders."
+        },
+        "ccco.tmuxSession": {
+          "type": "string",
+          "default": "ccco",
+          "description": "tmux session name used for Codex invocation."
+        },
+        "ccco.tmuxPane": {
+          "type": "string",
+          "default": "0.0",
+          "description": "tmux pane target used for Codex invocation (e.g., 0.0)."
+        },
+        "ccco.rollbackOnStopQuestion": {
+          "type": "boolean",
+          "default": true,
+          "description": "Whether to rollback if STOP_QUESTION is detected and diffs exist."
+        },
+        "ccco.acceptancePytestCommand": {
+          "type": "string",
+          "default": "pytest -q",
+          "description": "Command to run when acceptance includes pytest."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "esbuild src/extension.ts --bundle --platform=node --target=es2020 --outfile=dist/extension.js --external:vscode",
+    "watch": "esbuild src/extension.ts --bundle --platform=node --target=es2020 --outfile=dist/extension.js --external:vscode --watch",
+    "compile": "tsc -p ."
+  },
+  "dependencies": {
+    "js-yaml": "^4.1.0"
+  },
+  "devDependencies": {
+    "@types/js-yaml": "^4.0.9",
+    "@types/node": "^20.11.30",
+    "@types/vscode": "^1.90.0",
+    "esbuild": "^0.21.4",
+    "typescript": "^5.4.5"
+  }
+}
