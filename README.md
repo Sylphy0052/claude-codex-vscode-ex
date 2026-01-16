@@ -13,6 +13,17 @@ CCCO は VS Code 拡張向けの **Codex 連携オーケストレーター**で�
 
 詳細は `docs/spec.md` を参照してください。
 
+## インストール（VSIX）
+
+1. `cd ccco-extension`
+2. `npm install`
+3. `npm run compile`
+4. `npx @vscode/vsce package`
+5. `code --install-extension ccco-0.1.0.vsix`
+
+`code` コマンドが使えない場合は、VS Code で
+`Shell Command: Install 'code' command in PATH` を実行してください。
+
 ## 画面構成（解釈B）
 
 - 左：Codex 拡張（Terminal UI）
@@ -128,6 +139,9 @@ tail -n 200 -f .ccco/handoff.log
 
 - `ccco.trigger.regex`
 - `ccco.trigger.cooldownSeconds`
+- `ccco.trigger.terminalNames`
+- `ccco.trigger.ignoreSelfPayload`
+- `ccco.trigger.selfPayloadMarkers`
 - `ccco.codex.terminalName`
 - `ccco.handoff.dir`
 - `ccco.handoff.maxDiffBytes`
